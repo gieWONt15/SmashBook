@@ -125,6 +125,16 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapControllerRoute(
+    name: "service-details",
+    pattern: "uslugi/{id:int}",
+    defaults: new { controller = "Services", action = "Details" });
+
+app.MapControllerRoute(
+    name: "services",
+    pattern: "uslugi",
+    defaults: new { controller = "Services", action = "Index" });
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 

@@ -1,0 +1,58 @@
+@model ServiceCatalogViewModel
+@{
+    ViewData["Title"] = "Usługi i cennik";
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Usługi i cennik</h1>
+        <p class="page-lead">Ceny dotyczą jednego terminu. Przy treningach grupowych i warsztatach płacisz za siebie, nie za cały termin.</p>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <div class="filter-bar">
+        <nav class="category-pills" aria-label="Kategorie">
+            <a class="pill @(Model.CategoryId is null ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query">Wszystkie</a>
+            @foreach (var category in Model.Categories)
+            {
+                <a class="pill @(Model.CategoryId == category.Id ? "active" : "")" asp-action="Index" asp-route-category="@category.Id" asp-route-q="@Model.Query">
+                    <i class="bi @category.Icon" aria-hidden="true"></i>@category.Name
+                </a>
+            }
+        </nav>
+        <form method="get" asp-action="Index" class="search-form" role="search">
+            @if (Model.CategoryId is not null)
+            {
+                <input type="hidden" name="category" value="@Model.CategoryId" />
+            }
+            <label for="q" class="visually-hidden">Szukaj usługi</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input id="q" name="q" type="search" class="form-control" placeholder="Szukaj, np. hala, trening…"
+                       value="@Model.Query" autocomplete="off" data-filter-input="#serviceGrid" />
+                <button class="btn btn-primary" type="submit">Szukaj</button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Services.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <h2>Nie znaleźliśmy pasujących usług</h2>
+            <p>Zmień frazę wyszukiwania albo wybierz inną kategorię.</p>
+            <a class="btn btn-outline-primary" asp-action="Index">Pokaż wszystkie usługi</a>
+        </div>
+    }
+    else
+    {
+        <div class="service-grid" id="serviceGrid">
+            @foreach (var service in Model.Services)
+            {
+                <partial name="_ServiceCard" model="service" />
+            }
+        </div>
+        <p class="filter-empty text-body-secondary mt-4" hidden>Żadna usługa na liście nie pasuje do wpisanej frazy.</p>
+    }
+</section>
