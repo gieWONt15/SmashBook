@@ -86,6 +86,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 // Warstwa usług (logika biznesowa) i powiadomienia e-mail
 // ---------------------------------------------------------------------------
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IReservationNotifier, ReservationNotifier>();
 
