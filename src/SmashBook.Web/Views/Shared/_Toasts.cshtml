@@ -1,0 +1,24 @@
+@{
+    var success = TempData[TempDataKeys.Success] as string;
+    var error = TempData[TempDataKeys.Error] as string;
+}
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true">
+    @if (!string.IsNullOrEmpty(success))
+    {
+        <div class="toast toast--success" role="status" data-autoshow>
+            <div class="d-flex">
+                <div class="toast-body"><i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>@success</div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Zamknij"></button>
+            </div>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="toast toast--error" role="alert" data-autoshow>
+            <div class="d-flex">
+                <div class="toast-body"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>@error</div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Zamknij"></button>
+            </div>
+        </div>
+    }
+</div>
