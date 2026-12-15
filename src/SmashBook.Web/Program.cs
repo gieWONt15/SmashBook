@@ -122,6 +122,7 @@ app.UseAuthorization();
 // ---------------------------------------------------------------------------
 // Routing: API (atrybuty), panel admina (Area), przyjazne adresy, trasa domyślna
 // ---------------------------------------------------------------------------
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
