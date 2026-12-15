@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <title>SmashBook – sprawozdanie z projektu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Condensed:wght@600;700&display=swap" />
+    <style>{{styles}}</style>
+</head>
+<body>
+
+<!-- ============================ Strona tytułowa ============================ -->
+<section class="cover">
+    <svg class="cover__court" viewBox="0 0 280 520" aria-hidden="true">
+        <g fill="none" stroke="#ffffff" stroke-width="2.2">
+            <rect x="36" y="34" width="208" height="452" />
+            <line x1="62" y1="34" x2="62" y2="486" />
+            <line x1="218" y1="34" x2="218" y2="486" />
+            <line x1="62" y1="138" x2="218" y2="138" />
+            <line x1="62" y1="382" x2="218" y2="382" />
+            <line x1="140" y1="138" x2="140" y2="382" />
+            <line x1="20" y1="260" x2="260" y2="260" stroke-dasharray="2 3" stroke-width="3.5" />
+        </g>
+        <circle cx="182" cy="196" r="11" fill="#d7f24a" />
+    </svg>
+    <div class="cover__top">
+        <p class="cover__course">Technologie Webowe – projekt zaliczeniowy</p>
+    </div>
+    <div class="cover__main">
+        <p class="cover__label">Temat projektu</p>
+        <h1 class="cover__title">SmashBook</h1>
+        <p class="cover__subtitle">Aplikacja webowa do rezerwacji kortów tenisowych, treningów i warsztatów, zbudowana we wzorcu MVC</p>
+    </div>
+    <table class="cover__meta">
+        <tr><th>Autor</th><td>{{author}}</td></tr>
+        <tr><th>Technologie</th><td>ASP.NET Core 10 MVC, Entity Framework Core, ASP.NET Core Identity, JavaScript</td></tr>
+        <tr><th>Repozytorium</th><td>{{repository}}</td></tr>
+        <tr><th>Wersja</th><td>{{version}} – wygenerowano {{date}}</td></tr>
+    </table>
+</section>
+
+<!-- ============================ Spis treści + cel ============================ -->
+<section class="page">
+    <h2 class="toc-title">Spis treści</h2>
+    <ol class="toc">
+        <li>Cel projektu i realizacja wymagań</li>
+        <li>Technologie i architektura</li>
+        <li>Model danych</li>
+        <li>Opis modułów</li>
+        <li>Instalacja i uruchomienie</li>
+        <li>Przykłady działania aplikacji</li>
+        <li>Testy, CI/CD i repozytorium</li>
+        <li>Podsumowanie</li>
+    </ol>
+
+    <h2><span class="num">1.</span> Cel projektu i realizacja wymagań</h2>
+    <p>Celem projektu było zbudowanie aplikacji webowej opartej na wzorcu MVC, w której klienci klubu tenisowego
+        rezerwują usługi – korty, treningi z trenerem i warsztaty – a recepcja klubu zarządza ofertą, terminami
+        i decyzjami o rezerwacjach. Aplikacja obsługuje dwa typy użytkowników:</p>
+    <ul>
+        <li><strong>Użytkownik</strong> przegląda usługi i cennik, rezerwuje termin, a następnie zmienia lub anuluje swoje rezerwacje.</li>
+        <li><strong>Administrator</strong> zarządza usługami i terminami, zatwierdza lub odrzuca rezerwacje i śledzi statystyki na pulpicie.</li>
+    </ul>
+    <p>Rezerwacja przechodzi przez statusy <em>Oczekuje → Zatwierdzona / Odrzucona</em>; klient może ją też anulować
+        do chwili rozpoczęcia. Aplikacja pilnuje reguł biznesowych: limitu miejsc w terminie, zakazu rezerwacji
+        w przeszłości i podwójnej rezerwacji tego samego terminu.</p>
+
+    <table class="grid">
+        <thead><tr><th style="width:26%">Wymaganie</th><th>Realizacja w SmashBook</th></tr></thead>
+        <tbody>
+            <tr><td>Model – min. 2–3 powiązane tabele</td><td>4 tabele domenowe (<code>ServiceCategories</code>, <code>Services</code>, <code>TimeSlots</code>, <code>Reservations</code>) powiązane relacjami 1:N z tabelami Identity</td></tr>
+            <tr><td>Controller – CRUD, routing, walidacja</td><td>4 kontrolery MVC, 5 kontrolerów w obszarze <code>Admin</code>, 2 kontrolery REST API; trasy konwencjonalne, przyjazne adresy (<code>/uslugi</code>, <code>/rezerwuj/{id}</code>), routing atrybutowy w API, walidacja <code>ModelState</code></td></tr>
+            <tr><td>View (Razor) – layout, partiale, formularze</td><td>2 layouty (serwis i panel), 15 widoków częściowych, ViewComponent, tag helpery formularzy i walidacji</td></tr>
+            <tr><td>JavaScript – walidacja i dynamiczny UI</td><td>jQuery Validation z własnymi regułami, kalendarz dostępnych dni (flatpickr), godziny ładowane przez AJAX, modale potwierdzeń, licznik znaków, wskaźnik siły hasła, filtrowanie listy</td></tr>
+            <tr><td>CSS</td><td>Bootstrap 5.3 z własnym motywem (<code>site.css</code>, <code>admin.css</code>), układ responsywny</td></tr>
+            <tr><td>Entity Framework Core</td><td>migracja <code>InitialCreate</code>, relacje z regułami usuwania, seed danych słownikowych (<code>HasData</code>) i demonstracyjnych (<code>DbSeeder</code>)</td></tr>
+            <tr><td>Identity</td><td>rejestracja, logowanie, blokada konta po 5 nieudanych próbach, role <code>Admin</code> i <code>User</code>, polskie komunikaty błędów</td></tr>
+            <tr><td>Rozszerzenia (dodatkowe punkty)</td><td>AJAX, kalendarz FullCalendar, powiadomienia e-mail (SMTP), REST API + <code>fetch</code>, wykresy Chart.js, testy jednostkowe, CI/CD w GitHub Actions</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ============================ Technologie i architektura ============================ -->
+<section class="page">
+    <h2><span class="num">2.</span> Technologie i architektura</h2>
+    <div class="cols">
+        <div>
+            <h3>Backend</h3>
+            <ul class="tight">
+                <li>.NET 10, ASP.NET Core MVC (kontrolery, widoki Razor, obszary)</li>
+                <li>Entity Framework Core 10 z bazą SQLite (plik tworzony automatycznie)</li>
+                <li>ASP.NET Core Identity (konta, role, ciasteczko uwierzytelniające)</li>
+                <li>System.Net.Mail (SMTP) – powiadomienia e-mail</li>
+                <li>xUnit – testy jednostkowe logiki biznesowej</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Frontend</h3>
+            <ul class="tight">
+                <li>HTML5 + Razor, Bootstrap 5.3, Bootstrap Icons</li>
+                <li>Własny motyw CSS (kolory kortu twardego, krój Barlow)</li>
+                <li>JavaScript (ES2020, <code>fetch</code>), jQuery Validation Unobtrusive</li>
+                <li>flatpickr (kalendarz), FullCalendar 6, Chart.js 4</li>
+                <li>Playwright – automatyczne zrzuty ekranu do tego sprawozdania</li>
+            </ul>
+        </div>
+    </div>
+
+    <figure class="figure--diagram">
+        {{img:docs/images/architecture.svg}}
+        <figcaption>Rys. 1. Przepływ żądania w aplikacji – warstwy Model, View, Controller oraz warstwa usług</figcaption>
+    </figure>
+
+    <p>Kontrolery są „cienkie”: odbierają dane z formularza (ViewModel), sprawdzają <code>ModelState</code> i wywołują
+        usługę biznesową (np. <code>ReservationService</code>), która zawiera wszystkie reguły i korzysta z
+        <code>AppDbContext</code>. Dzięki temu reguły są testowane jednostkowo bez uruchamiania serwera. Formularze
+        nigdy nie wiążą się bezpośrednio z encjami EF (ochrona przed overpostingiem), a po każdej zmianie danych
+        stosowany jest wzorzec Post/Redirect/Get z komunikatem przekazywanym przez <code>TempData</code>.</p>
+</section>
+
+<!-- ============================ Model danych ============================ -->
+<section class="flow">
+    <h2><span class="num">3.</span> Model danych</h2>
+    <figure class="figure--diagram">
+        {{img:docs/images/erd.svg}}
+        <figcaption>Rys. 2. Diagram ERD bazy danych (tabele domenowe i tabele ASP.NET Core Identity)</figcaption>
+    </figure>
+
+    <table class="grid">
+        <thead><tr><th style="width:22%">Relacja</th><th style="width:16%">Usuwanie</th><th>Znaczenie</th></tr></thead>
+        <tbody>
+            <tr><td>ServiceCategories 1:N Services</td><td>Restrict</td><td>nie można usunąć kategorii, która ma usługi</td></tr>
+            <tr><td>Services 1:N TimeSlots</td><td>Cascade</td><td>usunięcie usługi bez historii usuwa także jej terminy</td></tr>
+            <tr><td>TimeSlots 1:N Reservations</td><td>Restrict</td><td>termin z historią rezerwacji pozostaje w bazie</td></tr>
+            <tr><td>Services 1:N Reservations</td><td>Restrict</td><td>usługę z rezerwacjami można jedynie ukryć (<code>IsActive</code>)</td></tr>
+            <tr><td>AspNetUsers 1:N Reservations</td><td>Cascade</td><td>usunięcie konta usuwa rezerwacje użytkownika</td></tr>
+        </tbody>
+    </table>
+    <p>Status rezerwacji to typ wyliczeniowy <code>ReservationStatus</code> zapisywany jako tekst (konwerter EF), dzięki czemu
+        baza jest czytelna. <code>TotalPrice</code> zapamiętuje cenę w chwili rezerwacji, a <code>Date</code> powiela początek
+        terminu, co upraszcza zapytania i indeksowanie. Schemat tworzy migracja <code>InitialCreate</code> z danymi
+        słownikowymi (3 kategorie, 7 usług); przy starcie <code>DbSeeder</code> dodaje role, konto administratora,
+        konta demonstracyjne, grafik terminów na 5 tygodni i przykładowe rezerwacje.</p>
+</section>
+
+<!-- ============================ Moduły ============================ -->
+<section class="page">
+    <h2><span class="num">4.</span> Opis modułów</h2>
+    <div class="cols">
+        <div>
+            <h3>4.1. Moduł użytkownika</h3>
+            <ul class="tight">
+                <li><strong>Rejestracja i logowanie</strong> – Identity, walidacja w przeglądarce i na serwerze, wymagana akceptacja regulaminu.</li>
+                <li><strong>Katalog usług</strong> – filtr kategorii, wyszukiwarka, najbliższy wolny termin każdej usługi.</li>
+                <li><strong>Rezerwacja</strong> – kalendarz aktywny tylko w dniach z wolnymi godzinami; godziny pobierane przez AJAX; podsumowanie z ceną aktualizowane na żywo.</li>
+                <li><strong>Moje rezerwacje</strong> – nadchodzące i historia, statusy, komentarz recepcji.</li>
+                <li><strong>Edycja i anulowanie</strong> – zmiana godziny (rezerwacja wraca do statusu „Oczekuje”) lub anulowanie z oknem potwierdzenia.</li>
+            </ul>
+        </div>
+        <div>
+            <h3>4.2. Panel administratora</h3>
+            <ul class="tight">
+                <li><strong>Pulpit</strong> – aktywne i oczekujące rezerwacje, przychód w miesiącu, obłożenie na 7 dni, wykresy.</li>
+                <li><strong>Rezerwacje</strong> – filtry statusu, wyszukiwanie, stronicowanie; zatwierdzanie i odrzucanie z powodem bez przeładowania strony.</li>
+                <li><strong>Kalendarz</strong> – FullCalendar zasilany z REST API, kolory według stanu terminu.</li>
+                <li><strong>Terminy</strong> – dodawanie pojedynczych terminów i generator serii (zakres dat, dni tygodnia, godziny) z kontrolą kolizji.</li>
+                <li><strong>Usługi</strong> – CRUD z walidacją unikalności nazwy, ukrywanie usług z historią.</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>4.3. REST API</h3>
+    <table class="grid">
+        <thead><tr><th style="width:42%">Endpoint</th><th style="width:16%">Dostęp</th><th>Zastosowanie</th></tr></thead>
+        <tbody>
+            <tr><td><code>GET /api/services</code></td><td>publiczny</td><td>lista aktywnych usług z ceną i najbliższym wolnym terminem</td></tr>
+            <tr><td><code>GET /api/services/{id}/dates?from&amp;to</code></td><td>publiczny</td><td>dni z wolnymi terminami – kalendarz formularza rezerwacji</td></tr>
+            <tr><td><code>GET /api/services/{id}/slots?date</code></td><td>publiczny</td><td>godziny w danym dniu wraz z liczbą wolnych miejsc</td></tr>
+            <tr><td><code>GET /api/admin/calendar?start&amp;end</code></td><td>rola Admin</td><td>zdarzenia dla kalendarza FullCalendar</td></tr>
+        </tbody>
+    </table>
+
+    <div class="cols">
+        <div>
+            <h3>4.4. Powiadomienia e-mail</h3>
+            <p>Klient dostaje wiadomość po złożeniu, zmianie, anulowaniu, zatwierdzeniu i odrzuceniu rezerwacji, a recepcja –
+                o każdej nowej rezerwacji. Sposób wysyłki wybiera konfiguracja: <code>Smtp</code> (np. SendGrid, Mailtrap,
+                Gmail) albo <code>File</code> – zapis wiadomości jako plik HTML, wygodny podczas prezentacji. Błąd wysyłki
+                jest logowany i nie przerywa rezerwacji.</p>
+        </div>
+        <div>
+            <h3>4.5. Walidacja i bezpieczeństwo</h3>
+            <ul class="tight">
+                <li>atrybuty DataAnnotations + własne <code>[MustBeTrue]</code>, <code>[NotInPast]</code> z adapterami JavaScript,</li>
+                <li>reguły biznesowe sprawdzane w usługach (pojemność, kolizje, uprawnienia do rezerwacji),</li>
+                <li>tokeny antyforgery we wszystkich formularzach POST i żądaniach AJAX,</li>
+                <li><code>[Authorize(Roles = "Admin")]</code> dla panelu i API kalendarza; API zwraca 401/403 zamiast przekierowań.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ Instalacja ============================ -->
+<section class="flow">
+    <h2><span class="num">5.</span> Instalacja i uruchomienie</h2>
+    <p>Wymagany jest <strong>.NET SDK 10</strong> (Visual Studio 2022/2026, Rider lub VS Code). Baza SQLite tworzy się sama przy pierwszym uruchomieniu.</p>
+    <pre class="code">git clone {{repository}}
+cd SmashBook
+dotnet run --project src/SmashBook.Web      # aplikacja: http://localhost:5080
+dotnet test                                  # testy jednostkowe</pre>
+
+    <table class="grid">
+        <thead><tr><th style="width:24%">Konto demonstracyjne</th><th style="width:40%">E-mail</th><th>Hasło</th></tr></thead>
+        <tbody>
+            <tr><td>Administrator</td><td><code>admin@smashbook.test</code></td><td><code>Admin123!</code></td></tr>
+            <tr><td>Użytkownik</td><td><code>jan.kowalski@smashbook.test</code></td><td><code>User123!</code></td></tr>
+        </tbody>
+    </table>
+
+    <p>Wysyłkę e-maili przez SMTP włącza się w <code>appsettings.json</code> (sekcja <code>Email</code>, <code>Provider: "Smtp"</code>) – hasło
+        warto przechowywać w <em>User Secrets</em>. Domyślnie wiadomości trafiają do katalogu <code>App_Data/mails</code>.
+        To sprawozdanie, razem ze zrzutami ekranu, generuje polecenie <code>scripts/generate-report</code> (Playwright uruchamia
+        aplikację na czystej bazie i przechodzi przez wszystkie widoki).</p>
+
+</section>
+
+<!-- ============================ Zrzuty ============================ -->
+<section class="flow">
+    <h2><span class="num">6.</span> Przykłady działania aplikacji</h2>
+    <p class="note">Zrzuty ekranu wykonano automatycznie (Playwright) na aplikacji uruchomionej z czystą bazą i danymi demonstracyjnymi.</p>
+
+    <h3>6.1. Widoki dostępne bez logowania</h3>
+    <div class="shots">
+        <figure>{{shot:01-strona-glowna}}<figcaption>Strona główna – liczba wolnych terminów i katalog usług</figcaption></figure>
+        <figure>{{shot:02-katalog-uslug}}<figcaption>Usługi i cennik – filtr kategorii i wyszukiwarka</figcaption></figure>
+        <figure>{{shot:03-szczegoly-uslugi}}<figcaption>Szczegóły usługi z wolnymi godzinami na 5 dni</figcaption></figure>
+        <figure>{{shot:04-rejestracja-walidacja}}<figcaption>Rejestracja – walidacja w przeglądarce i siła hasła</figcaption></figure>
+    </div>
+
+    <h3>6.2. Widoki użytkownika</h3>
+    <div class="shots">
+        <figure class="wide">{{shot:05-rezerwacja}}<figcaption>Formularz rezerwacji – kalendarz dni z wolnymi terminami, godziny ładowane przez AJAX, podsumowanie z ceną</figcaption></figure>
+        <figure>{{shot:06-moje-rezerwacje}}<figcaption>Moje rezerwacje po złożeniu nowej rezerwacji (komunikat TempData)</figcaption></figure>
+        <figure>{{shot:07-zmiana-terminu}}<figcaption>Zmiana terminu – obecny termin pozostaje do wyboru</figcaption></figure>
+        <figure>{{shot:08-anulowanie}}<figcaption>Anulowanie z oknem potwierdzenia (modal)</figcaption></figure>
+        <figure>{{shot:09-email}}<figcaption>Powiadomienie e-mail po złożeniu rezerwacji</figcaption></figure>
+    </div>
+
+    <h3>6.3. Panel administratora</h3>
+    <div class="shots">
+        <figure class="wide">{{shot:12-admin-pulpit}}<figcaption>Pulpit – wskaźniki, wykres rezerwacji dzień po dniu i popularność usług</figcaption></figure>
+        <figure>{{shot:13-admin-rezerwacje}}<figcaption>Rezerwacje oczekujące na decyzję</figcaption></figure>
+        <figure>{{shot:14-admin-zatwierdzenie}}<figcaption>Zatwierdzenie przez AJAX – status zmienia się bez przeładowania</figcaption></figure>
+        <figure>{{shot:15-admin-odrzucenie}}<figcaption>Odrzucenie z podaniem powodu dla klienta</figcaption></figure>
+        <figure>{{shot:18-admin-generator}}<figcaption>Generator serii terminów z podglądem liczby terminów</figcaption></figure>
+        <figure class="wide">{{shot:17-admin-kalendarz}}<figcaption>Kalendarz rezerwacji (FullCalendar, dane z REST API)</figcaption></figure>
+        <figure>{{shot:20-admin-edycja-uslugi}}<figcaption>Edycja usługi (CRUD) – walidacja formularza w przeglądarce</figcaption></figure>
+        <figure>{{shot:11-brak-dostepu}}<figcaption>Konto z rolą User nie ma dostępu do panelu administratora</figcaption></figure>
+    </div>
+
+    <p class="note">Interfejs jest responsywny – zrzuty widoku mobilnego (szerokość 390 px) generator zapisuje w katalogu <code>docs/screenshots</code> repozytorium.</p>
+</section>
+
+<!-- ============================ Testy i repozytorium ============================ -->
+<section class="flow">
+    <h2><span class="num">7.</span> Testy, CI/CD i repozytorium</h2>
+    <p>Projekt <code>SmashBook.Tests</code> zawiera testy xUnit logiki biznesowej uruchamiane na bazie SQLite w pamięci, czyli
+        na tym samym dostawcy co aplikacja. Sprawdzają m.in. limit miejsc w terminie, blokadę rezerwacji w przeszłości
+        i dla ukrytej usługi, przeniesienie rezerwacji (powrót do statusu „Oczekuje”), uprawnienie do anulowania tylko
+        własnej rezerwacji, przejścia statusów oraz generator terminów z pomijaniem kolizji. Czas w testach jest
+        zamrożony przez <code>TimeProvider</code>.</p>
+    <ul class="tight">
+        <li><strong>CI</strong> (<code>.github/workflows/ci.yml</code>) – przy każdym pushu i pull requeście: restore, build, testy, raport TRX i pokrycie kodu.</li>
+        <li><strong>Release</strong> (<code>release.yml</code>) – po wypchnięciu tagu <code>v*</code>: testy, <code>dotnet publish</code>, wygenerowanie tego sprawozdania ze zrzutami i publikacja wydania z paczką ZIP i PDF.</li>
+        <li><strong>Gałęzie</strong> – <code>main</code> (wydania), <code>develop</code> (integracja), <code>feature/*</code> (funkcje), <code>release/*</code> (przygotowanie wydania); merge bez fast-forward, wydanie oznaczone tagiem <code>v1.0.0</code>.</li>
+        <li><strong>Commity</strong> w konwencji Conventional Commits (<code>feat</code>, <code>fix</code>, <code>test</code>, <code>docs</code>, <code>ci</code>, <code>chore</code>), historia zmian w <code>CHANGELOG.md</code>.</li>
+    </ul>
+    <h3>Historia gałęzi (fragment <code>git log --graph</code>)</h3>
+    <pre class="code code--git">{{gitlog}}</pre>
+
+    <h2><span class="num">8.</span> Podsumowanie</h2>
+    <p>SmashBook spełnia wszystkie obowiązkowe wymagania projektu: relacyjny model danych z migracją i seedem,
+        kontrolery CRUD z walidacją, widoki Razor z layoutami i partialami, JavaScript do walidacji i dynamicznego
+        interfejsu, własny styl oraz Identity z rolami. Zrealizowano też wszystkie proponowane rozszerzenia: AJAX,
+        kalendarz rezerwacji, powiadomienia e-mail i REST API wykorzystywane przez <code>fetch</code>.</p>
+    <p>Kierunki rozwoju: płatności online, przypomnienia wysyłane w tle przed terminem, karnety dla stałych klientów
+        oraz SQL Server we wdrożeniu produkcyjnym (zmiana dostawcy EF Core i nowa migracja).</p>
+</section>
+
+</body>
+</html>
