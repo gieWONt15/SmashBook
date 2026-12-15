@@ -1,0 +1,20 @@
+@model int
+@{
+    var (title, text) = Model switch
+    {
+        404 => ("Nie znaleziono strony", "Adres jest nieprawidłowy albo strona została usunięta."),
+        403 => ("Brak dostępu", "Nie masz uprawnień do tej części serwisu."),
+        401 => ("Wymagane logowanie", "Zaloguj się, aby kontynuować."),
+        _ => ("Nie udało się obsłużyć żądania", "Spróbuj ponownie za chwilę.")
+    };
+    ViewData["Title"] = title;
+}
+<section class="container page-narrow py-5 text-center">
+    <p class="display-code">@Model</p>
+    <h1 class="page-title">@title</h1>
+    <p class="lead text-body-secondary">@text</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Strona główna</a>
+        <a class="btn btn-outline-primary" asp-area="" asp-controller="Services" asp-action="Index">Usługi i cennik</a>
+    </div>
+</section>
