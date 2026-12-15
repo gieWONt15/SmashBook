@@ -1,0 +1,32 @@
+# --- .NET / Visual Studio ---
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.rsuser
+TestResults/
+coverage*/
+*.trx
+
+# --- JetBrains Rider ---
+.idea/
+*.sln.iml
+
+# --- Dane lokalne aplikacji ---
+src/SmashBook.Web/App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# --- Narzędzia raportu ---
+node_modules/
+artifacts/
+tools/report/.cache/
+
+# --- Systemowe ---
+.DS_Store
+Thumbs.db
