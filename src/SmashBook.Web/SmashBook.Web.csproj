@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SmashBook.Web</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <UserSecretsId>65c0b1e3-cb27-4b46-abce-96d8863c2b5f</UserSecretsId>
   </PropertyGroup>
 
