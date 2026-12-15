@@ -85,6 +85,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 // Warstwa usług (logika biznesowa) i powiadomienia e-mail
 // ---------------------------------------------------------------------------
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IReservationNotifier, ReservationNotifier>();
 
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 if (string.Equals(builder.Configuration[$"{EmailOptions.SectionName}:Provider"], "Smtp", StringComparison.OrdinalIgnoreCase))
