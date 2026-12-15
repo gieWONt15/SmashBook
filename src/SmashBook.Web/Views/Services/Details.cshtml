@@ -1,0 +1,83 @@
+@model ServiceDetailsViewModel
+@inject TimeProvider Clock
+@{
+    var service = Model.Service;
+    var now = Clock.GetLocalNow().DateTime;
+    ViewData["Title"] = service.Name;
+}
+
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="Ścieżka nawigacji">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Usługi</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index" asp-route-category="@service.CategoryId">@service.CategoryName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@service.Name</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">@service.Name</h1>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <p class="fs-5 mb-3">@service.Description</p>
+                @if (!string.IsNullOrEmpty(Model.CategoryDescription))
+                {
+                    <p class="text-body-secondary mb-0">@Model.CategoryDescription</p>
+                }
+            </div>
+
+            <div class="panel mt-4">
+                <h2 class="panel-title">Wolne godziny w najbliższych dniach</h2>
+                <div class="availability">
+                    @foreach (var day in Model.Days)
+                    {
+                        var dayStart = day.Date.ToDateTime(TimeOnly.MinValue);
+                        var free = day.Slots.Where(s => s.IsAvailable).ToList();
+                        <div class="availability__day">
+                            <h3 class="availability__date">
+                                @dayStart.ToRelativeDay(now)
+                                <small>@dayStart.ToShortDate()</small>
+                            </h3>
+                            @if (free.Count == 0)
+                            {
+                                <p class="availability__none">Brak wolnych godzin</p>
+                            }
+                            else
+                            {
+                                <div class="slot-chips">
+                                    @foreach (var slot in free)
+                                    {
+                                        <a class="slot-chip" asp-controller="Reservations" asp-action="Create"
+                                           asp-route-serviceId="@service.Id" asp-route-date="@(day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" asp-route-slot="@slot.Id">
+                                            @slot.Start.ToHourMinute()
+                                            @if (slot.Capacity > 1)
+                                            {
+                                                <small>@slot.Free wolne</small>
+                                            }
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <aside class="panel panel--sticky">
+                <p class="price-tag">@service.Price.ToPln()</p>
+                <dl class="facts">
+                    <div><dt>Czas trwania</dt><dd>@service.DurationMinutes.ToDuration()</dd></div>
+                    <div><dt>Miejsca w terminie</dt><dd>@(service.MaxParticipants == 1 ? "1 (cały kort lub trener)" : $"{service.MaxParticipants} osób")</dd></div>
+                    <div><dt>Kategoria</dt><dd><i class="bi @service.CategoryIcon me-1" aria-hidden="true"></i>@service.CategoryName</dd></div>
+                </dl>
+                <a class="btn btn-primary btn-lg w-100" asp-controller="Reservations" asp-action="Create" asp-route-serviceId="@service.Id">Wybierz termin</a>
+                <p class="small text-body-secondary mt-3 mb-0">Rezerwację możesz zmienić lub anulować online do chwili jej rozpoczęcia.</p>
+            </aside>
+        </div>
+    </div>
+</section>
