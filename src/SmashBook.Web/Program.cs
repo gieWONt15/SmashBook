@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using SmashBook.Web.Data;
 using SmashBook.Web.Infrastructure;
 using SmashBook.Web.Models;
+using SmashBook.Web.Services.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -84,6 +85,17 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 // Warstwa usług (logika biznesowa) i powiadomienia e-mail
 // ---------------------------------------------------------------------------
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IReservationNotifier, ReservationNotifier>();
+
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+if (string.Equals(builder.Configuration[$"{EmailOptions.SectionName}:Provider"], "Smtp", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+}
+else
+{
+    builder.Services.AddScoped<IEmailService, FileEmailService>();
+}
 
 var app = builder.Build();
 
