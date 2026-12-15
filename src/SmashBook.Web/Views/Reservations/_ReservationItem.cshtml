@@ -1,0 +1,43 @@
+@model ReservationListItem
+@inject TimeProvider Clock
+@{
+    var now = Clock.GetLocalNow().DateTime;
+    var polish = CultureInfo.GetCultureInfo("pl-PL");
+}
+<article class="reservation reservation--@Model.Status.ToCssModifier()">
+    <div class="reservation__date" aria-hidden="true">
+        <span class="reservation__day">@Model.Start.ToString("dd", polish)</span>
+        <span class="reservation__month">@Model.Start.ToString("MMM", polish)</span>
+    </div>
+    <div class="reservation__body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h3 class="reservation__title"><i class="bi @Model.CategoryIcon me-1" aria-hidden="true"></i>@Model.ServiceName</h3>
+            <partial name="_StatusBadge" model="Model.Status" />
+        </div>
+        <p class="reservation__meta">
+            @Model.Start.ToRelativeDay(now), @Model.Start.ToTimeRange(Model.End)
+            <span class="reservation__price">@Model.TotalPrice.ToPln()</span>
+        </p>
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <p class="reservation__note"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>@Model.Notes</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.AdminComment))
+        {
+            <p class="reservation__note reservation__note--admin"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Recepcja: @Model.AdminComment</p>
+        }
+    </div>
+    @if (Model.CanModify)
+    {
+        <div class="reservation__actions">
+            <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Zmień</a>
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                  data-confirm="Anulować rezerwację „@Model.ServiceName” (@Model.Start.ToShortDate(), @Model.Start.ToHourMinute())? Termin wróci do puli wolnych godzin."
+                  data-confirm-title="Anulować rezerwację?"
+                  data-confirm-ok="Anuluj rezerwację"
+                  data-confirm-variant="danger">
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Anuluj</button>
+            </form>
+        </div>
+    }
+</article>

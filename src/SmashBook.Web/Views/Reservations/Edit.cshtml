@@ -1,0 +1,67 @@
+@model ReservationEditViewModel
+@{
+    ViewData["Title"] = "Zmiana rezerwacji";
+    var service = Model.Services.FirstOrDefault();
+    ViewData["SubmitText"] = "Zapisz zmiany";
+    ViewData["SummaryNote"] = "Zmiana godziny wymaga ponownego potwierdzenia przez recepcję – status wróci do „Oczekuje”.";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
+}
+
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="Ścieżka nawigacji">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Moje rezerwacje</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Rezerwacja #@Model.Id</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Zmiana rezerwacji</h1>
+        <p class="page-lead">
+            Obecny termin: <strong>@Model.CurrentStart.ToLongDate(), @Model.CurrentStart.ToTimeRange(Model.CurrentEnd)</strong>
+            <partial name="_StatusBadge" model="Model.Status" />
+        </p>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="booking" data-booking
+          data-api-base="@Url.Content("~/api/services")" data-own-slot="@Model.CurrentTimeSlotId" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ServiceId" data-service-select />
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="panel">
+                    <div class="booking-step">
+                        <h2 class="booking-step__title">Usługa</h2>
+                        <p class="fs-5 mb-0">@(service?.Name ?? "Usługa niedostępna")</p>
+                    </div>
+
+                    <partial name="_SlotPicker" model="Model" />
+
+                    <div class="booking-step">
+                        <label asp-for="Notes" class="booking-step__title d-block"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500" data-counter></textarea>
+                        <div class="d-flex justify-content-between">
+                            <span asp-validation-for="Notes" class="field-error"></span>
+                            <small class="text-body-secondary" data-counter-output></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <partial name="_BookingSummary" model="service" />
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/pl.js"></script>
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}
