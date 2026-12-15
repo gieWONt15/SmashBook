@@ -64,6 +64,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 // ---------------------------------------------------------------------------
 builder.Services.AddControllersWithViews(options =>
 {
+    options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+
     var messages = options.ModelBindingMessageProvider;
     messages.SetValueMustNotBeNullAccessor(_ => "To pole jest wymagane.");
     messages.SetMissingBindRequiredValueAccessor(field => $"Brak wartości pola {field}.");

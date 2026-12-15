@@ -1,0 +1,65 @@
+@model IReadOnlyList<AdminServiceRow>
+@{
+    ViewData["Title"] = "Usługi";
+}
+
+@section Actions {
+    <a class="btn btn-primary btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Dodaj usługę</a>
+}
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Usługa</th>
+                    <th scope="col" class="text-end">Cena</th>
+                    <th scope="col">Czas</th>
+                    <th scope="col" class="text-center">Miejsca</th>
+                    <th scope="col" class="text-center">Nadchodzące terminy</th>
+                    <th scope="col" class="text-center">Aktywne rezerwacje</th>
+                    <th scope="col">Widoczność</th>
+                    <th scope="col" class="text-end">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var service in Model)
+                {
+                    <tr class="@(service.IsActive ? "" : "is-muted")">
+                        <td>
+                            <div class="fw-semibold"><i class="bi @service.CategoryIcon me-2 text-body-secondary" aria-hidden="true"></i>@service.Name</div>
+                            <div class="small text-body-secondary">@service.CategoryName</div>
+                        </td>
+                        <td class="text-end">@service.Price.ToPln()</td>
+                        <td>@service.DurationMinutes.ToDuration()</td>
+                        <td class="text-center">@service.MaxParticipants</td>
+                        <td class="text-center">
+                            <a asp-controller="TimeSlots" asp-action="Index" asp-route-serviceId="@service.Id">@service.UpcomingSlots</a>
+                        </td>
+                        <td class="text-center">@service.ActiveReservations</td>
+                        <td>
+                            @if (service.IsActive)
+                            {
+                                <span class="status status--approved"><i class="bi bi-eye" aria-hidden="true"></i>Widoczna</span>
+                            }
+                            else
+                            {
+                                <span class="status status--cancelled"><i class="bi bi-eye-slash" aria-hidden="true"></i>Ukryta</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Akcje dla @service.Name">
+                                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@service.Id" title="Edytuj"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Edytuj</span></a>
+                                <a class="btn btn-outline-primary" asp-controller="TimeSlots" asp-action="Generate" asp-route-serviceId="@service.Id" title="Dodaj terminy"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="visually-hidden">Dodaj terminy</span></a>
+                                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@service.Id" title="Usuń"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Usuń</span></a>
+                            </div>
+                            <form asp-action="ToggleActive" asp-route-id="@service.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-link btn-sm">@(service.IsActive ? "Ukryj" : "Pokaż")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
