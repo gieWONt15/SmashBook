@@ -1,0 +1,20 @@
+@model ServiceCardViewModel
+@{
+    var submitText = ViewData["SubmitText"] as string ?? "Zarezerwuj termin";
+    var footnote = ViewData["SummaryNote"] as string;
+}
+<aside class="panel panel--sticky booking-summary" aria-labelledby="summaryTitle">
+    <h2 class="panel-title" id="summaryTitle">Podsumowanie</h2>
+    <dl class="facts">
+        <div><dt>Usługa</dt><dd data-summary-service>@(Model?.Name ?? "–")</dd></div>
+        <div><dt>Dzień</dt><dd data-summary-date>–</dd></div>
+        <div><dt>Godzina</dt><dd data-summary-time>–</dd></div>
+        <div><dt>Czas trwania</dt><dd data-summary-duration>@(Model?.DurationMinutes.ToDuration() ?? "–")</dd></div>
+    </dl>
+    <p class="price-tag" data-summary-price>@(Model?.Price.ToPln() ?? "–")</p>
+    <button type="submit" class="btn btn-primary btn-lg w-100" data-submit>@submitText</button>
+    @if (!string.IsNullOrEmpty(footnote))
+    {
+        <p class="small text-body-secondary mt-3 mb-0">@footnote</p>
+    }
+</aside>

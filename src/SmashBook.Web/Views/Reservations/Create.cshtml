@@ -1,0 +1,72 @@
+@model ReservationCreateViewModel
+@{
+    ViewData["Title"] = "Nowa rezerwacja";
+    var selected = Model.Services.FirstOrDefault(s => s.Id == Model.ServiceId);
+    ViewData["SubmitText"] = "Zarezerwuj termin";
+    ViewData["SummaryNote"] = "Po wysłaniu rezerwacja ma status „Oczekuje” do czasu potwierdzenia przez recepcję.";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Nowa rezerwacja</h1>
+        <p class="page-lead">Kalendarz pokazuje tylko dni, w których zostały wolne godziny.</p>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <form asp-action="Create" method="post" class="booking" data-booking
+          data-api-base="@Url.Content("~/api/services")" novalidate>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="panel">
+                    <div class="booking-step">
+                        <h2 class="booking-step__title"><label asp-for="ServiceId" class="m-0">Usługa</label></h2>
+                        <select asp-for="ServiceId" class="form-select form-select-lg" data-service-select>
+                            @foreach (var service in Model.Services)
+                            {
+                                <option value="@service.Id"
+                                        data-name="@service.Name"
+                                        data-price="@service.Price.ToPln()"
+                                        data-duration="@service.DurationMinutes.ToDuration()">@service.Name (@service.Price.ToPln())</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ServiceId" class="field-error"></span>
+                    </div>
+
+                    <partial name="_SlotPicker" model="Model" />
+
+                    <div class="booking-step">
+                        <label asp-for="Notes" class="booking-step__title d-block"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" maxlength="500" data-counter
+                                  placeholder="Np. gramy debla, prosimy o piłki"></textarea>
+                        <div class="d-flex justify-content-between">
+                            <span asp-validation-for="Notes" class="field-error"></span>
+                            <small class="text-body-secondary" data-counter-output></small>
+                        </div>
+                    </div>
+
+                    <div class="form-check">
+                        <input asp-for="AcceptTerms" class="form-check-input" />
+                        <label asp-for="AcceptTerms" class="form-check-label">Akceptuję zasady rezerwacji: rezerwację można odwołać online do chwili jej rozpoczęcia.</label>
+                        <span asp-validation-for="AcceptTerms" class="field-error d-block"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <partial name="_BookingSummary" model="selected" />
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/pl.js"></script>
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}
