@@ -125,6 +125,11 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapControllerRoute(
+    name: "booking",
+    pattern: "rezerwuj/{serviceId:int?}",
+    defaults: new { controller = "Reservations", action = "Create" });
+
+app.MapControllerRoute(
     name: "service-details",
     pattern: "uslugi/{id:int}",
     defaults: new { controller = "Services", action = "Details" });
