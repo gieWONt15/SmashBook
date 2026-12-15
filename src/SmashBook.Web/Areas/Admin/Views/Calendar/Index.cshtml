@@ -1,0 +1,51 @@
+@model IReadOnlyList<ServiceOption>
+@{
+    ViewData["Title"] = "Kalendarz";
+}
+
+@section Actions {
+    <label for="calendarService" class="visually-hidden">Usługa</label>
+    <select id="calendarService" class="form-select form-select-sm" data-calendar-filter>
+        <option value="">Wszystkie zajęte terminy</option>
+        @foreach (var service in Model.Where(s => s.IsActive))
+        {
+            <option value="@service.Id">@service.Name (z wolnymi)</option>
+        }
+    </select>
+}
+
+<div class="panel">
+    <div class="calendar-legend" aria-label="Legenda">
+        <span><i class="legend-dot legend-dot--pending"></i>Oczekuje na decyzję</span>
+        <span><i class="legend-dot legend-dot--approved"></i>Zatwierdzone (są wolne miejsca)</span>
+        <span><i class="legend-dot legend-dot--full"></i>Komplet</span>
+        <span><i class="legend-dot legend-dot--free"></i>Wolny termin</span>
+    </div>
+    <div id="calendar" data-events-url="@Url.Content("~/api/admin/calendar")"></div>
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="eventModalTitle" data-event-title></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2" data-event-when></p>
+                <p class="small text-body-secondary" data-event-capacity></p>
+                <ul class="list-group" data-event-reservations></ul>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-outline-primary" asp-controller="Reservations" asp-action="Index" asp-route-status="Pending" asp-route-upcoming="true">Przejdź do oczekujących</a>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Zamknij</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@fullcalendar/core@6.1.15/locales/pl.global.min.js"></script>
+    <script src="~/js/admin-calendar.js" asp-append-version="true"></script>
+}
