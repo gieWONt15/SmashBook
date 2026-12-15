@@ -90,6 +90,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<ITimeSlotService, TimeSlotService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IReservationNotifier, ReservationNotifier>();
 
