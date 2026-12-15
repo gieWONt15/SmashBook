@@ -1,7 +1,43 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using SmashBook.Web.Data;
+using SmashBook.Web.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------------------------
+// Baza danych: EF Core + SQLite (plik w App_Data, tworzony automatycznie)
+// ---------------------------------------------------------------------------
+var connectionString = ResolveSqliteConnectionString(
+    builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=App_Data/smashbook.db",
+    builder.Environment.ContentRootPath);
+
+builder.Services.AddDbContext<AppDbContext>(options => options
+    .UseSqlite(connectionString)
+    .ConfigureWarnings(warnings => warnings.Log(RelationalEventId.PendingModelChangesWarning)));
+
+// ---------------------------------------------------------------------------
+// ASP.NET Core Identity: konta, hasła, role Admin/User
+// ---------------------------------------------------------------------------
+builder.Services
+    .AddIdentity<AppUser, IdentityRole>(options =>
+    {
+        options.Stores.SchemaVersion = IdentitySchemaVersions.Version1;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
 
 // ---------------------------------------------------------------------------
 // MVC: kontrolery + widoki Razor, polskie komunikaty wiązania modelu
@@ -26,6 +62,11 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.SupportedUICultures = new List<CultureInfo> { polish };
 });
 
+// ---------------------------------------------------------------------------
+// Warstwa usług (logika biznesowa) i powiadomienia e-mail
+// ---------------------------------------------------------------------------
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
 // ---------------------------------------------------------------------------
@@ -42,6 +83,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRequestLocalization();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 // ---------------------------------------------------------------------------
@@ -52,5 +94,30 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Migracje + seed (role, konto administratora, dane demonstracyjne)
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
+
 app.Run();
+
+static string ResolveSqliteConnectionString(string connectionString, string contentRoot)
+{
+    var sqlite = new SqliteConnectionStringBuilder(connectionString);
+    if (!string.IsNullOrWhiteSpace(sqlite.DataSource)
+        && sqlite.DataSource != ":memory:"
+        && !Path.IsPathRooted(sqlite.DataSource))
+    {
+        sqlite.DataSource = Path.Combine(contentRoot, sqlite.DataSource);
+    }
+
+    var directory = Path.GetDirectoryName(sqlite.DataSource);
+    if (!string.IsNullOrEmpty(directory))
+    {
+        Directory.CreateDirectory(directory);
+    }
+
+    return sqlite.ToString();
+}
 
