@@ -1,0 +1,19 @@
+%% Architektura MVC aplikacji SmashBook. Generowanie: npx -p @mermaid-js/mermaid-cli mmdc -i architecture.mmd -o architecture.svg
+flowchart TB
+    B["Przeglądarka – formularze, linki, JavaScript (fetch)"]
+    R["Routing ASP.NET Core + Identity (role Admin / User)"]
+    C["<b>Controller</b><br/>MVC: Home, Services, Reservations, Account<br/>Area Admin: Dashboard, Services, TimeSlots, Reservations, Calendar<br/>REST API: /api/services, /api/admin/calendar"]
+    S["<b>Services</b> – logika biznesowa<br/>Reservation, TimeSlot, Catalog, Dashboard"]
+    N["Powiadomienia e-mail<br/>SMTP lub plik HTML"]
+    M["<b>Model</b> – EF Core AppDbContext<br/>encje, relacje, migracje, seed"]
+    DB[("SQLite")]
+    V["<b>View</b> – Razor<br/>layouty, partiale, ViewModels"]
+    H["Odpowiedź HTML"]
+    J["Odpowiedź JSON (AJAX)"]
+
+    B -- "żądanie HTTP" --> R --> C
+    C --> S
+    S --> N
+    S --> M --> DB
+    C -- "ViewModel" --> V --> H
+    C -- "API" --> J

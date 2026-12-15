@@ -1,0 +1,332 @@
+/* Sprawozdanie SmashBook – styl wydruku A4 (Chromium / Playwright page.pdf) */
+
+@page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+}
+
+@page :first {
+    margin: 0;
+}
+
+:root {
+    --navy: #16325c;
+    --navy-deep: #0e2140;
+    --court: #2f6db3;
+    --ball: #d7f24a;
+    --ink: #0f1c2e;
+    --muted: #5b6b80;
+    --line: #d5deea;
+    --soft: #f1f5fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    margin: 0;
+    font-family: "Barlow", "Inter", "Segoe UI", "DejaVu Sans", sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+h1, h2, h3, .toc-title {
+    font-family: "Barlow Condensed", "Barlow", "Inter", sans-serif;
+    color: var(--navy);
+    line-height: 1.15;
+}
+
+h2 {
+    font-size: 19pt;
+    margin: 0 0 3mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1.2pt solid var(--navy);
+    break-after: avoid;
+}
+
+h2 .num {
+    color: var(--court);
+    margin-right: 1.5mm;
+}
+
+h3 {
+    font-size: 12.5pt;
+    margin: 5mm 0 2mm;
+    break-after: avoid;
+}
+
+p {
+    margin: 0 0 2.6mm;
+}
+
+ul, ol {
+    margin: 0 0 3mm;
+    padding-left: 5.5mm;
+}
+
+ul.tight li {
+    margin-bottom: 1mm;
+}
+
+code {
+    font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+    font-size: 8.6pt;
+    background: var(--soft);
+    border-radius: 2px;
+    padding: 0 1mm;
+}
+
+pre.code {
+    font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+    font-size: 8.4pt;
+    line-height: 1.45;
+    background: var(--soft);
+    border-left: 2.5pt solid var(--court);
+    padding: 3mm 4mm;
+    margin: 0 0 4mm;
+    white-space: pre-wrap;
+    break-inside: avoid;
+}
+
+pre.code--git {
+    font-size: 7.4pt;
+    line-height: 1.35;
+    white-space: pre;
+    overflow: hidden;
+}
+
+.note {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.page {
+    break-before: page;
+}
+
+.flow {
+    margin-top: 9mm;
+}
+
+.cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+}
+
+/* ---------- Strona tytułowa ---------- */
+
+.cover {
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    padding: 24mm 22mm 22mm;
+    background: var(--navy);
+    color: #dfe7f3;
+    position: relative;
+    overflow: hidden;
+}
+
+.cover__court {
+    position: absolute;
+    right: 14mm;
+    top: 58mm;
+    width: 92mm;
+    opacity: .22;
+}
+
+.cover__course {
+    font-size: 11pt;
+    letter-spacing: .02em;
+    margin: 0;
+    padding-bottom: 4mm;
+    border-bottom: 2.5pt solid var(--ball);
+    display: inline-block;
+}
+
+.cover__main {
+    margin-top: 62mm;
+    position: relative;
+    z-index: 1;
+}
+
+.cover__label {
+    color: #9fb3cf;
+    margin-bottom: 2mm;
+}
+
+.cover__title {
+    font-size: 64pt;
+    color: #fff;
+    margin: 0 0 4mm;
+    line-height: 1;
+}
+
+.cover__subtitle {
+    font-size: 15pt;
+    max-width: 120mm;
+    color: #dfe7f3;
+}
+
+.cover__meta {
+    margin-top: auto;
+    border-collapse: collapse;
+    font-size: 10pt;
+    position: relative;
+    z-index: 1;
+}
+
+.cover__meta th {
+    text-align: left;
+    font-weight: 500;
+    color: #9fb3cf;
+    padding: 1.4mm 8mm 1.4mm 0;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.cover__meta td {
+    color: #fff;
+    padding: 1.4mm 0;
+}
+
+/* ---------- Spis treści ---------- */
+
+.toc-title {
+    font-size: 19pt;
+    margin: 0 0 3mm;
+}
+
+.toc {
+    columns: 2;
+    column-gap: 10mm;
+    margin-bottom: 9mm;
+    padding-left: 6mm;
+    font-size: 11pt;
+}
+
+.toc li {
+    padding: .6mm 0;
+}
+
+/* ---------- Tabele ---------- */
+
+table.grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2mm 0 4mm;
+    font-size: 9pt;
+    break-inside: avoid;
+}
+
+table.grid th {
+    text-align: left;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    padding: 1.6mm 2.2mm;
+}
+
+table.grid td {
+    padding: 1.6mm 2.2mm;
+    border-bottom: .6pt solid var(--line);
+    vertical-align: top;
+}
+
+table.grid tbody tr:nth-child(even) td {
+    background: #f7f9fc;
+}
+
+/* ---------- Rysunki i zrzuty ---------- */
+
+figure {
+    margin: 0;
+    break-inside: avoid;
+}
+
+figcaption {
+    font-size: 8.6pt;
+    color: var(--muted);
+    margin-top: 1.4mm;
+}
+
+.figure--diagram {
+    text-align: center;
+    margin: 3mm 0 5mm;
+}
+
+.figure--diagram img {
+    max-width: 100%;
+    max-height: 120mm;
+}
+
+.figure--diagram figcaption {
+    text-align: center;
+}
+
+.shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm 6mm;
+    margin-bottom: 3mm;
+}
+
+.shots figure.wide {
+    grid-column: 1 / -1;
+}
+
+.shots img {
+    display: block;
+    width: 100%;
+    border: .6pt solid var(--line);
+    border-radius: 1.5mm;
+}
+
+.shots figure:not(.wide) img {
+    max-height: 52mm;
+    object-fit: cover;
+    object-position: top;
+}
+
+.shots figure.wide img {
+    max-height: 86mm;
+    object-fit: cover;
+    object-position: top;
+}
+
+.shots--mobile {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.shots--mobile figure img {
+    max-height: 84mm;
+}
+
+.shot-missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52mm;
+    padding: 4mm;
+    border: 1pt dashed #9fb3cf;
+    border-radius: 1.5mm;
+    background: repeating-linear-gradient(-45deg, #f7f9fc, #f7f9fc 3mm, #eef2f8 3mm, #eef2f8 6mm);
+    color: var(--muted);
+    font-size: 8.6pt;
+    text-align: center;
+}
+
+.wide .shot-missing {
+    min-height: 86mm;
+}
+
+.shots--mobile .shot-missing {
+    min-height: 84mm;
+}

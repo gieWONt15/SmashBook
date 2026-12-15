@@ -104,6 +104,8 @@ else
     builder.Services.AddScoped<IEmailService, FileEmailService>();
 }
 
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 // ---------------------------------------------------------------------------
@@ -126,6 +128,7 @@ app.UseAuthorization();
 // ---------------------------------------------------------------------------
 // Routing: API (atrybuty), panel admina (Area), przyjazne adresy, trasa domyślna
 // ---------------------------------------------------------------------------
+app.MapHealthChecks("/health");
 app.MapControllers();
 
 app.MapControllerRoute(

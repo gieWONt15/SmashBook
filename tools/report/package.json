@@ -1,0 +1,18 @@
+{
+  "name": "smashbook-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatyczne zrzuty ekranu i sprawozdanie PDF projektu SmashBook (Playwright).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "playwright install chromium",
+    "report": "node generate.mjs",
+    "report:pdf": "node generate.mjs --pdf-only"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}
