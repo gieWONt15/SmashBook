@@ -1,6 +1,9 @@
+@model HomeViewModel
+@inject TimeProvider Clock
 @{
     ViewData["Title"] = "Rezerwacje kortów tenisowych";
     ViewData["BodyClass"] = "page-home";
+    var now = Clock.GetLocalNow().DateTime;
 }
 
 <section class="hero">
@@ -12,6 +15,18 @@
                 <div class="d-flex flex-wrap gap-2 mt-4">
                     <a class="btn btn-ball btn-lg" asp-controller="Reservations" asp-action="Create">Zarezerwuj termin</a>
                     <a class="btn btn-outline-light btn-lg" asp-controller="Services" asp-action="Index">Zobacz cennik</a>
+                </div>
+                <div class="scoreboard mt-5" aria-label="Dostępność">
+                    <div class="scoreboard__cell">
+                        <span class="scoreboard__value">@Model.FreeSlotsToday</span>
+                        <span class="scoreboard__label">wolnych terminów dziś</span>
+                    </div>
+                    <div class="scoreboard__cell">
+                        <span class="scoreboard__value">@(Model.NextFreeCourt?.ToHourMinute() ?? "–")</span>
+                        <span class="scoreboard__label">
+                            @(Model.NextFreeCourt is { } next ? $"najbliższy wolny kort ({next.ToRelativeDay(now).ToLowerInvariant()})" : "brak wolnych kortów")
+                        </span>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-6">
@@ -44,6 +59,20 @@
     </div>
 </section>
 
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <h2 class="section-title">Co możesz zarezerwować</h2>
+            <a class="link-arrow" asp-controller="Services" asp-action="Index">Pełny cennik</a>
+        </div>
+        <div class="service-grid">
+            @foreach (var service in Model.Featured)
+            {
+                <partial name="_ServiceCard" model="service" />
+            }
+        </div>
+    </div>
+</section>
 
 <section class="section section--tint">
     <div class="container">

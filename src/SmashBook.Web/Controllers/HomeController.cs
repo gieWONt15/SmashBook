@@ -1,12 +1,32 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using SmashBook.Web.Services;
 using SmashBook.Web.ViewModels;
 
 namespace SmashBook.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ICatalogService catalog, TimeProvider clock) : Controller
 {
-    public IActionResult Index() => View();
+    /// <summary>Identyfikator kategorii "Korty" z danych słownikowych (SeedData).</summary>
+    private const int CourtsCategoryId = 1;
+
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        var now = clock.GetLocalNow().DateTime;
+        var services = await catalog.GetServiceCardsAsync(ct: ct);
+
+        var model = new HomeViewModel
+        {
+            Featured = services,
+            FreeSlotsToday = await catalog.CountFreeSlotsAsync(now, now.Date.AddDays(1), ct),
+            NextFreeCourt = services
+                .Where(s => s.CategoryId == CourtsCategoryId)
+                .Select(s => s.NextFreeSlot)
+                .Min()
+        };
+
+        return View(model);
+    }
 
     public IActionResult HttpStatus(int code)
     {
