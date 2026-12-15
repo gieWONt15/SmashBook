@@ -1,0 +1,64 @@
+%% Diagram ERD bazy danych SmashBook. Generowanie: npx -p @mermaid-js/mermaid-cli mmdc -i erd.mmd -o erd.svg
+erDiagram
+    direction LR
+    AspNetUsers ||--o{ AspNetUserRoles : "ma role"
+    AspNetRoles ||--o{ AspNetUserRoles : "przypisana"
+    AspNetUsers ||--o{ Reservations : "składa"
+    ServiceCategories ||--o{ Services : "grupuje"
+    Services ||--o{ TimeSlots : "udostępnia"
+    Services ||--o{ Reservations : "dotyczy"
+    TimeSlots ||--o{ Reservations : "zajmuje"
+
+    AspNetUsers {
+        TEXT Id PK
+        TEXT FirstName "max 50"
+        TEXT LastName "max 50"
+        TEXT Email "max 256, unikalny"
+        TEXT PasswordHash
+        DATETIME CreatedAt
+    }
+    AspNetRoles {
+        TEXT Id PK
+        TEXT Name "Admin, User"
+    }
+    AspNetUserRoles {
+        TEXT UserId PK, FK
+        TEXT RoleId PK, FK
+    }
+    ServiceCategories {
+        INTEGER Id PK
+        TEXT Name "max 60, unikalna"
+        TEXT Description "max 300"
+        TEXT Icon
+        INTEGER DisplayOrder
+    }
+    Services {
+        INTEGER Id PK
+        INTEGER CategoryId FK
+        TEXT Name "max 100"
+        TEXT Description "max 1000"
+        DECIMAL Price "10,2"
+        INTEGER DurationMinutes
+        INTEGER MaxParticipants
+        BOOLEAN IsActive
+    }
+    TimeSlots {
+        INTEGER Id PK
+        INTEGER ServiceId FK
+        DATETIME StartTime
+        DATETIME EndTime
+        INTEGER Capacity
+    }
+    Reservations {
+        INTEGER Id PK
+        TEXT UserId FK
+        INTEGER ServiceId FK
+        INTEGER TimeSlotId FK
+        DATETIME Date
+        TEXT Status "Pending, Approved, Rejected, Cancelled"
+        DECIMAL TotalPrice "10,2"
+        TEXT Notes "max 500"
+        TEXT AdminComment "max 500"
+        DATETIME CreatedAt
+        DATETIME UpdatedAt
+    }
