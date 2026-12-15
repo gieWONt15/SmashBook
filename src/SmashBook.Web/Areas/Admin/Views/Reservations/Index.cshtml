@@ -1,0 +1,121 @@
+@model AdminReservationIndexViewModel
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Rezerwacje";
+    var now = Clock.GetLocalNow().DateTime;
+    var tabs = new (ReservationStatus? Status, string Label)[]
+    {
+        (null, "Wszystkie"),
+        (ReservationStatus.Pending, "Oczekujące"),
+        (ReservationStatus.Approved, "Zatwierdzone"),
+        (ReservationStatus.Rejected, "Odrzucone"),
+        (ReservationStatus.Cancelled, "Anulowane")
+    };
+}
+
+<div class="panel">
+    <div class="toolbar">
+        <nav class="status-tabs" aria-label="Filtr statusu">
+            @foreach (var tab in tabs)
+            {
+                var count = tab.Status is { } s ? Model.CountFor(s) : Model.AllCount;
+                <a class="status-tab @(Model.Status == tab.Status ? "active" : "")"
+                   asp-action="Index" asp-route-status="@tab.Status" asp-route-q="@Model.Query" asp-route-upcoming="@(Model.UpcomingOnly ? "true" : null)"
+                   data-status-tab="@(tab.Status?.ToString() ?? "All")">
+                    @tab.Label <span class="status-tab__count">@count</span>
+                </a>
+            }
+        </nav>
+        <form method="get" asp-action="Index" class="toolbar__search" role="search">
+            <input type="hidden" name="status" value="@Model.Status" />
+            <div class="input-group input-group-sm">
+                <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Klient, e-mail lub usługa" aria-label="Szukaj" />
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Szukaj</span></button>
+            </div>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="upcoming" name="upcoming" value="true" checked="@Model.UpcomingOnly" onchange="this.form.submit()" />
+                <label class="form-check-label small" for="upcoming">Tylko nadchodzące</label>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state empty-state--compact">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+            <h2>Brak rezerwacji dla wybranych filtrów</h2>
+            <p>Zmień status, frazę wyszukiwania lub wyłącz filtr nadchodzących.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Klient</th>
+                        <th scope="col">Usługa</th>
+                        <th scope="col">Termin</th>
+                        <th scope="col" class="text-end">Kwota</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Uwagi</th>
+                        <th scope="col" class="text-end">Decyzja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        <tr data-reservation-row="@row.Id" class="@(row.End < now ? "is-past" : "")">
+                            <td class="text-body-secondary">@row.Id</td>
+                            <td>
+                                <div class="fw-semibold">@row.CustomerName</div>
+                                <div class="small text-body-secondary">@row.CustomerEmail</div>
+                            </td>
+                            <td>@row.ServiceName</td>
+                            <td>
+                                <div>@row.Start.ToShortDate()</div>
+                                <div class="small text-body-secondary">@row.Start.ToTimeRange(row.End)</div>
+                            </td>
+                            <td class="text-end">@row.TotalPrice.ToPln()</td>
+                            <td data-status-cell><partial name="_StatusBadge" model="row.Status" /></td>
+                            <td class="notes-cell">
+                                @if (!string.IsNullOrEmpty(row.Notes))
+                                {
+                                    <div title="Uwagi klienta"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>@row.Notes</div>
+                                }
+                                @if (!string.IsNullOrEmpty(row.AdminComment))
+                                {
+                                    <div class="text-body-secondary" title="Komentarz recepcji"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>@row.AdminComment</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (row.Status == ReservationStatus.Pending && row.Start > now)
+                                {
+                                    <partial name="_DecisionButtons" model="row" />
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Strony wyników">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-status="@Model.Status" asp-route-q="@Model.Query"
+                               asp-route-upcoming="@(Model.UpcomingOnly ? "true" : null)" asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+<partial name="_RejectModal" />
