@@ -1,0 +1,21 @@
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="rejectModalTitle">Odrzucić rezerwację?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-body-secondary" data-reject-summary></p>
+                <label for="rejectComment" class="form-label">Powód (klient zobaczy go w e-mailu)</label>
+                <textarea id="rejectComment" class="form-control" rows="3" maxlength="500" data-counter
+                          placeholder="Np. kort wyłączony z powodu prac konserwacyjnych"></textarea>
+                <small class="text-body-secondary" data-counter-output></small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Wróć</button>
+                <button type="button" class="btn btn-danger" data-reject-confirm>Odrzuć rezerwację</button>
+            </div>
+        </div>
+    </div>
+</div>

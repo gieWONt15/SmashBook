@@ -1,0 +1,76 @@
+@using System.Security.Claims
+@{
+    var adminName = User.FindFirst(ClaimTypes.GivenName)?.Value ?? User.Identity?.Name;
+}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – Panel SmashBook</title>
+    <link rel="icon" href="~/img/favicon.svg" type="image/svg+xml" />
+    <partial name="_Styles" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="admin">
+    <a class="skip-link" href="#main">Przejdź do treści</a>
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu panelu">
+            <a class="brand admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <partial name="_Brand" />
+                <span class="admin-brand__tag">Recepcja</span>
+            </a>
+            <nav class="admin-nav">
+                <a class="admin-nav__link @Html.ActiveClass("Dashboard", area: "Admin")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>Pulpit
+                </a>
+                <a class="admin-nav__link @Html.ActiveClass("Reservations", area: "Admin")" asp-area="Admin" asp-controller="Reservations" asp-action="Index" asp-route-status="Pending">
+                    <i class="bi bi-inbox" aria-hidden="true"></i>Rezerwacje
+                    @await Component.InvokeAsync("PendingCount")
+                </a>
+                <a class="admin-nav__link @Html.ActiveClass("Calendar", area: "Admin")" asp-area="Admin" asp-controller="Calendar" asp-action="Index">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>Kalendarz
+                </a>
+                <a class="admin-nav__link @Html.ActiveClass("TimeSlots", area: "Admin")" asp-area="Admin" asp-controller="TimeSlots" asp-action="Index">
+                    <i class="bi bi-clock" aria-hidden="true"></i>Terminy
+                </a>
+                <a class="admin-nav__link @Html.ActiveClass("Services", area: "Admin")" asp-area="Admin" asp-controller="Services" asp-action="Index">
+                    <i class="bi bi-grid" aria-hidden="true"></i>Usługi
+                </a>
+            </nav>
+            <div class="admin-sidebar__foot">
+                <a class="admin-nav__link" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-house" aria-hidden="true"></i>Strona klubu
+                </a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="admin-nav__link admin-nav__button">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Wyloguj (@adminName)
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-label="Pokaż menu">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <h1 class="admin-title">@ViewData["Title"]</h1>
+                <div class="admin-topbar__actions">
+                    @await RenderSectionAsync("Actions", required: false)
+                </div>
+            </header>
+            <main class="admin-content" id="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <partial name="_Toasts" />
+    <partial name="_ConfirmModal" />
+    <partial name="_Scripts" />
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

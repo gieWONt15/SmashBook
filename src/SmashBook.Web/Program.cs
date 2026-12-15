@@ -64,6 +64,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 // ---------------------------------------------------------------------------
 builder.Services.AddControllersWithViews(options =>
 {
+    options.ModelBinderProviders.Insert(0, new InvariantDecimalModelBinderProvider());
+
     var messages = options.ModelBindingMessageProvider;
     messages.SetValueMustNotBeNullAccessor(_ => "To pole jest wymagane.");
     messages.SetMissingBindRequiredValueAccessor(field => $"Brak wartości pola {field}.");
@@ -88,6 +90,8 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<ITimeSlotService, TimeSlotService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IReservationNotifier, ReservationNotifier>();
 
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
@@ -123,6 +127,10 @@ app.UseAuthorization();
 // Routing: API (atrybuty), panel admina (Area), przyjazne adresy, trasa domyślna
 // ---------------------------------------------------------------------------
 app.MapControllers();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "booking",

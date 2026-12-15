@@ -1,0 +1,44 @@
+@model ServiceDeleteViewModel
+@{
+    var service = Model.Service;
+    ViewData["Title"] = $"Usuwanie: {service.Name}";
+}
+
+<div class="row">
+    <div class="col-xl-7">
+        <div class="panel">
+            <dl class="facts">
+                <div><dt>Usługa</dt><dd>@service.Name</dd></div>
+                <div><dt>Kategoria</dt><dd>@service.CategoryName</dd></div>
+                <div><dt>Cena</dt><dd>@service.Price.ToPln()</dd></div>
+                <div><dt>Nadchodzące terminy</dt><dd>@service.UpcomingSlots</dd></div>
+                <div><dt>Rezerwacje (łącznie)</dt><dd>@service.TotalReservations</dd></div>
+            </dl>
+
+            @if (Model.CanDelete)
+            {
+                <div class="alert alert-warning">Usługa zostanie usunięta razem ze wszystkimi terminami. Tej operacji nie można cofnąć.</div>
+                <form asp-action="Delete" asp-route-id="@service.Id" method="post" class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Usuń usługę</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Wróć</a>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Usługa ma historię rezerwacji, więc nie można jej usunąć bez utraty danych klientów.
+                    Ukryj ją – zniknie z katalogu, a historia zostanie zachowana.
+                </div>
+                <div class="d-flex gap-2">
+                    @if (service.IsActive)
+                    {
+                        <form asp-action="ToggleActive" asp-route-id="@service.Id" method="post">
+                            <button type="submit" class="btn btn-primary">Ukryj usługę</button>
+                        </form>
+                    }
+                    <a class="btn btn-outline-secondary" asp-action="Index">Wróć</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

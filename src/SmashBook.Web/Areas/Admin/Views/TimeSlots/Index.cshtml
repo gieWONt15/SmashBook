@@ -1,0 +1,114 @@
+@model TimeSlotIndexViewModel
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Terminy";
+    var now = Clock.GetLocalNow().DateTime;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+@section Actions {
+    <a class="btn btn-outline-primary btn-sm" asp-action="Create" asp-route-serviceId="@Model.ServiceId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Pojedynczy termin</a>
+    <a class="btn btn-primary btn-sm" asp-action="Generate" asp-route-serviceId="@Model.ServiceId"><i class="bi bi-magic me-1" aria-hidden="true"></i>Generator terminów</a>
+}
+
+<div class="panel">
+    <form method="get" asp-action="Index" class="toolbar toolbar--filters">
+        <div>
+            <label for="filterService" class="form-label small">Usługa</label>
+            <select id="filterService" name="serviceId" class="form-select form-select-sm">
+                <option value="">Wszystkie usługi</option>
+                @foreach (var service in Model.Services)
+                {
+                    <option value="@service.Id" selected="@(service.Id == Model.ServiceId)">@service.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="filterFrom" class="form-label small">Od</label>
+            <input id="filterFrom" name="from" type="date" class="form-control form-control-sm" value="@Model.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+        </div>
+        <div>
+            <label for="filterTo" class="form-label small">Do</label>
+            <input id="filterTo" name="to" type="date" class="form-control form-control-sm" value="@Model.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+        </div>
+        <div class="align-self-end">
+            <button type="submit" class="btn btn-primary btn-sm">Filtruj</button>
+        </div>
+        <p class="toolbar__count small text-body-secondary align-self-end mb-1">Znaleziono: @Model.FilteredCount.Plural("termin", "terminy", "terminów")</p>
+    </form>
+
+    @if (Model.Slots.Count == 0)
+    {
+        <div class="empty-state empty-state--compact">
+            <i class="bi bi-calendar-x" aria-hidden="true"></i>
+            <h2>Brak terminów w wybranym okresie</h2>
+            <p>Dodaj pojedynczy termin albo wygeneruj serię terminów dla usługi.</p>
+            <a class="btn btn-primary" asp-action="Generate" asp-route-serviceId="@Model.ServiceId">Otwórz generator</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Godziny</th>
+                        <th scope="col">Usługa</th>
+                        <th scope="col" style="width: 26%">Zajętość</th>
+                        <th scope="col" class="text-end">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in Model.Slots)
+                    {
+                        var percent = slot.Capacity == 0 ? 0 : (int)Math.Round(100.0 * slot.Taken / slot.Capacity);
+                        <tr class="@(slot.End < now ? "is-past" : "")">
+                            <td>@slot.Start.ToRelativeDay(now) <span class="text-body-secondary small ms-1">@slot.Start.ToShortDate()</span></td>
+                            <td>@slot.Start.ToTimeRange(slot.End)</td>
+                            <td>@slot.ServiceName</td>
+                            <td>
+                                <div class="occupancy">
+                                    <div class="occupancy__bar"><span style="width: @percent%"></span></div>
+                                    <span class="occupancy__label">@slot.Taken / @slot.Capacity</span>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                @if (slot.TotalReservations == 0)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@slot.Id" method="post" class="d-inline"
+                                          data-confirm="Usunąć termin @slot.ServiceName, @slot.Start.ToShortDate() @slot.Start.ToTimeRange(slot.End)?"
+                                          data-confirm-title="Usunąć termin?" data-confirm-ok="Usuń termin" data-confirm-variant="danger">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Usuń termin"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Usuń</span></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small text-body-secondary" title="Termin ma rezerwacje – nie można go usunąć">@slot.TotalReservations.Plural("rezerwacja", "rezerwacje", "rezerwacji")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Strony wyników">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-serviceId="@Model.ServiceId"
+                               asp-route-from="@(Model.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
+                               asp-route-to="@(Model.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
+                               asp-route-page="@p">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
