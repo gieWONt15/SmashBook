@@ -1,0 +1,17 @@
+@model ReservationFormViewModel
+@* Wybór dnia (flatpickr) i godziny (pobieranej przez fetch z /api/services/{id}/slots) *@
+<div class="booking-step">
+    <h2 class="booking-step__title" id="dayLabel">Dzień</h2>
+    <input type="text" class="form-control booking-date" data-date-input readonly aria-labelledby="dayLabel"
+           placeholder="Wybierz dzień" value="@(Model.InitialDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" />
+    <p class="form-text mb-0" data-dates-hint></p>
+</div>
+
+<div class="booking-step">
+    <h2 class="booking-step__title">Godzina</h2>
+    <div class="slot-grid" data-slots aria-live="polite">
+        <p class="slot-grid__hint">Najpierw wybierz dzień w kalendarzu.</p>
+    </div>
+    <input type="hidden" asp-for="TimeSlotId" data-slot-input />
+    <span asp-validation-for="TimeSlotId" class="field-error" data-slot-error></span>
+</div>

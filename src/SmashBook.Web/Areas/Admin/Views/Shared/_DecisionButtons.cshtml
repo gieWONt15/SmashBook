@@ -1,0 +1,20 @@
+@model AdminReservationRow
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="decision" data-decision>
+    <form asp-area="Admin" asp-controller="Reservations" asp-action="Approve" asp-route-id="@Model.Id" method="post" data-ajax-decision="approve">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <button type="submit" class="btn btn-success btn-sm" title="Zatwierdź rezerwację #@Model.Id">
+            <i class="bi bi-check-lg" aria-hidden="true"></i><span class="ms-1">Zatwierdź</span>
+        </button>
+    </form>
+    <form asp-area="Admin" asp-controller="Reservations" asp-action="Reject" asp-route-id="@Model.Id" method="post"
+          data-ajax-decision="reject" data-summary="@Model.CustomerName – @Model.ServiceName, @Model.Start.ToShortDate() @Model.Start.ToHourMinute()">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <input type="hidden" name="comment" value="" />
+        <button type="submit" class="btn btn-outline-danger btn-sm" title="Odrzuć rezerwację #@Model.Id">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span class="ms-1">Odrzuć</span>
+        </button>
+    </form>
+</div>

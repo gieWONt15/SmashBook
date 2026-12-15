@@ -1,0 +1,45 @@
+@model TimeSlotCreateViewModel
+@{
+    ViewData["Title"] = "Nowy termin";
+}
+
+<div class="row">
+    <div class="col-xl-7">
+        <form asp-action="Create" method="post" class="panel" novalidate data-slot-form>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="ServiceId" class="form-label">Usługa</label>
+                    <partial name="_ServiceSelect" model="new ServiceSelectModel(Model.Services, Model.ServiceId)" />
+                    <span asp-validation-for="ServiceId" class="field-error"></span>
+                </div>
+                <div class="col-sm-5">
+                    <label asp-for="Date" class="form-label"></label>
+                    <input asp-for="Date" type="date" class="form-control"
+                           value="@(Model.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="Date" class="field-error"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="StartTime" class="form-label"></label>
+                    <input asp-for="StartTime" type="time" step="900" class="form-control"
+                           value="@(Model.StartTime?.ToString("HH:mm", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="StartTime" class="field-error"></span>
+                </div>
+                <div class="col-sm-3">
+                    <label asp-for="Capacity" class="form-label"></label>
+                    <input asp-for="Capacity" type="number" min="1" max="50" class="form-control" data-capacity-input />
+                    <span asp-validation-for="Capacity" class="field-error"></span>
+                </div>
+            </div>
+            <p class="form-text mt-3 mb-0" data-slot-preview>Koniec terminu zostanie wyliczony na podstawie czasu trwania usługi.</p>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Dodaj termin</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Anuluj</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

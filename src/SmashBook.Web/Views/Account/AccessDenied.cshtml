@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Brak dostępu";
+}
+<section class="container page-narrow py-5 text-center">
+    <p class="display-code">403</p>
+    <h1 class="page-title">Ta część serwisu jest dostępna tylko dla administratora</h1>
+    <p class="lead text-body-secondary">Zalogowano jako <strong>@(User.Identity?.Name)</strong>. Jeśli prowadzisz recepcję klubu, zaloguj się kontem administratora.</p>
+    <div class="d-flex justify-content-center gap-2 mt-3">
+        <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Strona główna</a>
+        <a class="btn btn-outline-primary" asp-area="" asp-controller="Reservations" asp-action="Index">Moje rezerwacje</a>
+    </div>
+</section>

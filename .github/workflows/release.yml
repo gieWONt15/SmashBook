@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      author:
+        description: 'Autor na stronie tytułowej sprawozdania'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publikacja, sprawozdanie i wydanie
+    runs-on: ubuntu-latest
+    env:
+      REPORT_AUTHOR: ${{ inputs.author || vars.REPORT_AUTHOR }}
+    steps:
+      - name: Checkout (pełna historia – potrzebna do git log w sprawozdaniu)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test
+        run: dotnet test SmashBook.sln --configuration Release
+
+      - name: Publish
+        run: dotnet publish src/SmashBook.Web/SmashBook.Web.csproj --configuration Release --output artifacts/publish
+
+      - name: Package
+        run: |
+          cd artifacts/publish
+          zip -qr "../SmashBook-${GITHUB_REF_NAME}.zip" .
+
+      - name: Install report tooling
+        working-directory: tools/report
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Generate report (zrzuty ekranu + PDF)
+        continue-on-error: true
+        run: node tools/report/generate.mjs --publish-dir artifacts/publish --out artifacts
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprawozdanie
+          path: |
+            artifacts/SmashBook-dokumentacja.pdf
+            docs/screenshots/*.jpg
+          if-no-files-found: warn
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: SmashBook ${{ github.ref_name }}
+          body_path: docs/releases/${{ github.ref_name }}.md
+          files: |
+            artifacts/SmashBook-${{ github.ref_name }}.zip
+            artifacts/SmashBook-dokumentacja.pdf
+          fail_on_unmatched_files: false

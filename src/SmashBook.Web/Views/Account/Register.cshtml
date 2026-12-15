@@ -1,0 +1,76 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Rejestracja";
+    ViewData["BodyClass"] = "page-auth";
+}
+
+<section class="auth">
+    <div class="auth__card auth__card--wide">
+        <h1 class="page-title">Załóż konto</h1>
+        <p class="text-body-secondary">Masz już konto? <a asp-action="Login">Zaloguj się</a>.</p>
+
+        <form asp-action="Register" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="field-error"></span>
+                </div>
+                <div class="col-sm-7">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="col-sm-5">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" placeholder="np. 600 100 200" />
+                    <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" data-password-strength="#passwordStrength" />
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password aria-label="Pokaż hasło"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <div class="password-strength" id="passwordStrength" aria-live="polite">
+                        <div class="password-strength__bar"><span></span></div>
+                        <ul class="password-strength__rules">
+                            <li data-rule="length">co najmniej 8 znaków</li>
+                            <li data-rule="upper">wielka litera</li>
+                            <li data-rule="lower">mała litera</li>
+                            <li data-rule="digit">cyfra</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="AcceptTerms" class="form-check-input" />
+                        <label asp-for="AcceptTerms" class="form-check-label"></label>
+                        <span asp-validation-for="AcceptTerms" class="field-error d-block"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Załóż konto</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

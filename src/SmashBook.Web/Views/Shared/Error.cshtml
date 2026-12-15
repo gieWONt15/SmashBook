@@ -1,0 +1,14 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Błąd";
+}
+<section class="container page-narrow py-5 text-center">
+    <p class="display-code">500</p>
+    <h1 class="page-title">Coś poszło nie tak</h1>
+    <p class="lead text-body-secondary">Nie udało się obsłużyć żądania. Spróbuj ponownie za chwilę – jeśli błąd się powtórzy, skontaktuj się z recepcją klubu.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-body-secondary">Identyfikator żądania: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary mt-3" asp-area="" asp-controller="Home" asp-action="Index">Wróć na stronę główną</a>
+</section>

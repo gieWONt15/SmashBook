@@ -1,0 +1,146 @@
+@model DashboardViewModel
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Pulpit";
+    var now = Clock.GetLocalNow().DateTime;
+    var polish = CultureInfo.GetCultureInfo("pl-PL");
+    var month = now.ToString("MMMM", polish);
+    var utilization = (int)Math.Round(Model.UtilizationNext7Days * 100);
+}
+
+@section Actions {
+    <a class="btn btn-primary btn-sm" asp-controller="Reservations" asp-action="Index" asp-route-status="Pending">
+        <i class="bi bi-inbox me-1" aria-hidden="true"></i>Oczekujące (@Model.PendingReservations)
+    </a>
+}
+
+<div class="kpi-grid">
+    <div class="kpi">
+        <span class="kpi__label">Aktywne rezerwacje</span>
+        <span class="kpi__value">@Model.ActiveReservations</span>
+        <span class="kpi__hint">nadchodzące, oczekujące i zatwierdzone</span>
+    </div>
+    <div class="kpi kpi--attention">
+        <span class="kpi__label">Czeka na decyzję</span>
+        <span class="kpi__value">@Model.PendingReservations</span>
+        <span class="kpi__hint">rezerwacje do zatwierdzenia</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi__label">Dziś na kortach</span>
+        <span class="kpi__value">@Model.TodayReservations</span>
+        <span class="kpi__hint">@now.ToLongDate()</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi__label">Przychód – @month</span>
+        <span class="kpi__value">@Model.RevenueThisMonth.ToPln()</span>
+        <span class="kpi__hint">z zatwierdzonych rezerwacji</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi__label">Obłożenie – 7 dni</span>
+        <span class="kpi__value">@utilization%</span>
+        <div class="kpi__meter" role="meter" aria-valuenow="@utilization" aria-valuemin="0" aria-valuemax="100" aria-label="Obłożenie terminów"><span style="width: @utilization%"></span></div>
+        <span class="kpi__hint">wolnych miejsc: @Model.FreePlacesNext7Days</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi__label">Klienci</span>
+        <span class="kpi__value">@Model.CustomersCount</span>
+        <span class="kpi__hint">zarejestrowane konta</span>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-8">
+        <section class="panel h-100">
+            <h2 class="panel-title">Rezerwacje dzień po dniu</h2>
+            <p class="panel-sub">Ostatnie 7 dni i najbliższy tydzień. Dzisiejszy dzień jest wyróżniony.</p>
+            <div class="chart-box"><canvas id="dailyChart" aria-label="Wykres liczby rezerwacji dziennie" role="img"></canvas></div>
+            <details class="chart-table mt-3">
+                <summary>Pokaż dane w tabeli</summary>
+                <table class="table table-sm mt-2 mb-0">
+                    <thead><tr><th scope="col">Dzień</th><th scope="col" class="text-end">Zatwierdzone</th><th scope="col" class="text-end">Oczekujące</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Charts.DayLabels.Count; i++)
+                        {
+                            <tr class="@(i == Model.Charts.TodayIndex ? "fw-semibold" : "")">
+                                <td>@(Model.Charts.DayLabels[i] + (i == Model.Charts.TodayIndex ? " (dziś)" : ""))</td>
+                                <td class="text-end">@Model.Charts.ApprovedPerDay[i]</td>
+                                <td class="text-end">@Model.Charts.PendingPerDay[i]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        </section>
+    </div>
+    <div class="col-xl-4">
+        <section class="panel h-100">
+            <h2 class="panel-title">Najczęściej rezerwowane</h2>
+            <p class="panel-sub">Aktywne rezerwacje z ostatnich 30 dni.</p>
+            <div class="chart-box chart-box--square"><canvas id="serviceChart" aria-label="Wykres rezerwacji według usług" role="img"></canvas></div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="panel-title">Najbliższe oczekujące</h2>
+                <a asp-controller="Reservations" asp-action="Index" asp-route-status="Pending">Wszystkie</a>
+            </div>
+            @if (Model.LatestPending.Count == 0)
+            {
+                <p class="text-body-secondary mb-0">Wszystkie rezerwacje są rozpatrzone.</p>
+            }
+            else
+            {
+                <ul class="pending-list">
+                    @foreach (var row in Model.LatestPending)
+                    {
+                        <li class="pending-list__item" data-reservation-row="@row.Id">
+                            <div>
+                                <strong>@row.CustomerName</strong>
+                                <span class="text-body-secondary">@row.ServiceName</span>
+                                <div class="small">@row.Start.ToRelativeDay(now), @row.Start.ToTimeRange(row.End)</div>
+                            </div>
+                            <div class="pending-list__actions">
+                                <span data-status-cell><partial name="_StatusBadge" model="row.Status" /></span>
+                                <partial name="_DecisionButtons" model="row" />
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel h-100">
+            <h2 class="panel-title">Dzisiejszy grafik</h2>
+            @if (Model.TodaySchedule.Count == 0)
+            {
+                <p class="text-body-secondary mb-0">Na dziś nie ma rezerwacji.</p>
+            }
+            else
+            {
+                <ol class="timeline">
+                    @foreach (var row in Model.TodaySchedule)
+                    {
+                        <li class="timeline__item @(row.End < now ? "timeline__item--past" : "")">
+                            <span class="timeline__time">@row.Start.ToHourMinute()</span>
+                            <span class="timeline__text"><strong>@row.ServiceName</strong> – @row.CustomerName</span>
+                            <partial name="_StatusBadge" model="row.Status" />
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+</div>
+
+<partial name="_RejectModal" />
+<script type="application/json" id="dashboardData">@Json.Serialize(Model.Charts)</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+    <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
+}

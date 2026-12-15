@@ -1,0 +1,87 @@
+@model TimeSlotGenerateViewModel
+@{
+    ViewData["Title"] = "Generator terminów";
+    var days = new (DayOfWeek Day, string Label)[]
+    {
+        (DayOfWeek.Monday, "Pn"), (DayOfWeek.Tuesday, "Wt"), (DayOfWeek.Wednesday, "Śr"),
+        (DayOfWeek.Thursday, "Cz"), (DayOfWeek.Friday, "Pt"), (DayOfWeek.Saturday, "Sb"), (DayOfWeek.Sunday, "Nd")
+    };
+}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <form asp-action="Generate" method="post" class="panel" novalidate data-generator-form>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label for="ServiceId" class="form-label">Usługa</label>
+                    <partial name="_ServiceSelect" model="new ServiceSelectModel(Model.Services, Model.ServiceId)" />
+                    <span asp-validation-for="ServiceId" class="field-error"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Capacity" class="form-label"></label>
+                    <input asp-for="Capacity" type="number" min="1" max="50" class="form-control" data-capacity-input />
+                    <span asp-validation-for="Capacity" class="field-error"></span>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label asp-for="From" class="form-label"></label>
+                    <input asp-for="From" type="date" class="form-control" data-gen-from
+                           value="@(Model.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="From" class="field-error"></span>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label asp-for="To" class="form-label"></label>
+                    <input asp-for="To" type="date" class="form-control" data-gen-to
+                           value="@(Model.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="To" class="field-error"></span>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label asp-for="DayStart" class="form-label"></label>
+                    <input asp-for="DayStart" type="time" step="900" class="form-control" data-gen-start
+                           value="@(Model.DayStart?.ToString("HH:mm", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="DayStart" class="field-error"></span>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label asp-for="DayEnd" class="form-label"></label>
+                    <input asp-for="DayEnd" type="time" step="900" class="form-control" data-gen-end
+                           value="@(Model.DayEnd?.ToString("HH:mm", CultureInfo.InvariantCulture))" />
+                    <span asp-validation-for="DayEnd" class="field-error"></span>
+                </div>
+                <div class="col-12">
+                    <fieldset>
+                        <legend class="form-label fs-6">Dni tygodnia</legend>
+                        <div class="day-picker" role="group" aria-label="Dni tygodnia">
+                            @foreach (var (day, label) in days)
+                            {
+                                <input type="checkbox" class="btn-check" name="Days" id="day-@day" value="@day" autocomplete="off"
+                                       checked="@Model.Days.Contains(day)" data-gen-day="@((int)day)" />
+                                <label class="btn btn-outline-primary" for="day-@day">@label</label>
+                            }
+                        </div>
+                        <div class="day-presets">
+                            <button type="button" class="btn btn-link btn-sm" data-days-preset="1,2,3,4,5">Dni robocze</button>
+                            <button type="button" class="btn btn-link btn-sm" data-days-preset="6,0">Weekend</button>
+                            <button type="button" class="btn btn-link btn-sm" data-days-preset="0,1,2,3,4,5,6">Cały tydzień</button>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Wygeneruj terminy</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Anuluj</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-4">
+        <aside class="panel panel--sticky generator-preview" aria-live="polite">
+            <h2 class="panel-title">Podgląd</h2>
+            <p class="generator-preview__count" data-gen-count>–</p>
+            <p class="text-body-secondary mb-2" data-gen-details></p>
+            <p class="small text-body-secondary mb-0">Terminy kolidujące z już istniejącymi zostaną pominięte, a terminy z przeszłości – nie zostaną utworzone.</p>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

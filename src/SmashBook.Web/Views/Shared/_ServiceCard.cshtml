@@ -1,0 +1,31 @@
+@model ServiceCardViewModel
+@inject TimeProvider Clock
+@{
+    var now = Clock.GetLocalNow().DateTime;
+}
+<article class="service-card" data-filter-item data-filter-text="@($"{Model.Name} {Model.Description} {Model.CategoryName}".ToLowerInvariant())">
+    <div class="service-card__head">
+        <span class="service-card__icon"><i class="bi @Model.CategoryIcon" aria-hidden="true"></i></span>
+        <span class="service-card__category">@Model.CategoryName</span>
+    </div>
+    <h3 class="service-card__title">
+        <a asp-area="" asp-controller="Services" asp-action="Details" asp-route-id="@Model.Id" class="stretched-link-target">@Model.Name</a>
+    </h3>
+    <p class="service-card__desc">@Model.Description</p>
+    <dl class="service-card__facts">
+        <div><dt>Cena</dt><dd class="price">@Model.Price.ToPln()</dd></div>
+        <div><dt>Czas</dt><dd>@Model.DurationMinutes.ToDuration()</dd></div>
+        <div><dt>W terminie</dt><dd>@Model.MaxParticipants.Plural("miejsce", "miejsca", "miejsc")</dd></div>
+    </dl>
+    <div class="service-card__foot">
+        @if (Model.NextFreeSlot is { } next)
+        {
+            <span class="next-slot"><i class="bi bi-circle-fill" aria-hidden="true"></i>Wolne: @next.ToRelativeDay(now).ToLowerInvariant(), @next.ToHourMinute()</span>
+        }
+        else
+        {
+            <span class="next-slot next-slot--none">Brak wolnych terminów</span>
+        }
+        <a class="btn btn-primary btn-sm" asp-area="" asp-controller="Reservations" asp-action="Create" asp-route-serviceId="@Model.Id">Zarezerwuj</a>
+    </div>
+</article>

@@ -1,0 +1,11 @@
+@model ServiceSelectModel
+@* Lista usług z atrybutami data-* (czas trwania, liczba miejsc) wykorzystywanymi przez admin.js *@
+<select id="ServiceId" name="ServiceId" class="form-select" data-service-options>
+    @foreach (var service in Model.Services)
+    {
+        <option value="@service.Id"
+                data-duration="@service.DurationMinutes"
+                data-capacity="@service.MaxParticipants"
+                selected="@(service.Id == Model.SelectedId)">@(service.IsActive ? service.Name : service.Name + " (ukryta)")</option>
+    }
+</select>
